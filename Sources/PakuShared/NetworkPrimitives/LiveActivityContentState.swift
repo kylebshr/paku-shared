@@ -80,7 +80,8 @@ extension LiveActivityContentState {
                 for: pm2_5,
                 humidity: point.humidity,
                 conversion: conversion,
-                location: sensor.locationType
+                location: sensor.locationType,
+                source: sensor.source
             )
         }
 

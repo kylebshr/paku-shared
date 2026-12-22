@@ -95,4 +95,14 @@ struct SensorSourceTests {
         #expect(airGradient.source == .airGradient)
         #expect(try Sensor(response: airGradient).source == .airGradient)
     }
+
+    @Test("Only outdoor AirGradient humidity is corrected", arguments: [
+        (source: SensorSource.airGradient, location: LocationType.outdoors, raw: 52, expected: 73),
+        (source: .airGradient, location: .outdoors, raw: 90, expected: 100),
+        (source: .airGradient, location: .indoors, raw: 52, expected: 52),
+        (source: .purpleAir, location: .outdoors, raw: 52, expected: 52),
+    ])
+    func ambientHumidity(source: SensorSource, location: LocationType, raw: Int, expected: Int) {
+        #expect(source.ambientHumidity(from: raw, location: location) == expected)
+    }
 }

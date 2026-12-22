@@ -12,6 +12,8 @@ public struct Sensor: Codable, Equatable, Identifiable, Hashable, Sendable {
     public let locationType: LocationType
     public let lastSeen: Date
     public let altitude: Double?
+    /// As served, which for AirGradient is the uncorrected reading the EPA
+    /// conversion expects. Display `ambientHumidity` instead.
     public let humidity: Int?
     public let temperature: Int?
     public let confidence: Int?
@@ -59,6 +61,10 @@ public struct Sensor: Codable, Equatable, Identifiable, Hashable, Sendable {
         self.isPrivateSensor = isPrivateSensor
     }
 
+    public var ambientHumidity: Int? {
+        humidity.map { source.ambientHumidity(from: $0, location: locationType) }
+    }
+
     public func aqiValue(
         period: AverageTimePeriod,
         conversion: AQIConversion
@@ -68,7 +74,8 @@ public struct Sensor: Codable, Equatable, Identifiable, Hashable, Sendable {
             for: pm2_5,
             humidity: humidity,
             conversion: resolvedConversion(conversion),
-            location: locationType
+            location: locationType,
+            source: source
         )
     }
 
@@ -81,7 +88,8 @@ public struct Sensor: Codable, Equatable, Identifiable, Hashable, Sendable {
             for: pm2_5,
             humidity: humidity,
             conversion: resolvedConversion(conversion),
-            location: locationType
+            location: locationType,
+            source: source
         )
     }
 
@@ -94,7 +102,8 @@ public struct Sensor: Codable, Equatable, Identifiable, Hashable, Sendable {
             for: pm2_5,
             humidity: humidity,
             conversion: resolvedConversion(conversion),
-            location: locationType
+            location: locationType,
+            source: source
         )
     }
 

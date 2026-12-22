@@ -29,6 +29,16 @@ public enum SensorSource: String, Codable, Sendable, CaseIterable {
         case .airGradient: "airgradient-sensors.json"
         }
     }
+
+    /// The humidity to display for a served reading. AirGradient's outdoor
+    /// units measure it inside the PM module, which reads well below
+    /// ambient; their API serves that raw value. PurpleAir's is corrected
+    /// by the server.
+    /// https://www.airgradient.com/documentation/calibration-algorithms/
+    public func ambientHumidity(from humidity: Int, location: LocationType) -> Int {
+        guard self == .airGradient, location != .indoors else { return humidity }
+        return min(Int((Double(humidity) * 1.259 + 7.34).rounded()), 100)
+    }
 }
 
 /// The reserved ID ranges that partition the shared sensor ID space, and
