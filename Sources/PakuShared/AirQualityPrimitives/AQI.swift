@@ -12,13 +12,15 @@ public enum AQI: Sendable {
         for pm2_5: Double,
         humidity: Int?,
         conversion: AQIConversion,
-        location: LocationType
+        location: LocationType,
+        source: SensorSource
     ) -> Double {
         aqiFrom(pm: correctedPM2_5(
             for: pm2_5,
             humidity: humidity,
             conversion: conversion,
-            location: location
+            location: location,
+            source: source
         ))
     }
 
@@ -26,13 +28,15 @@ public enum AQI: Sendable {
         for pm2_5: Double,
         humidity: Int?,
         conversion: AQIConversion,
-        location: LocationType
+        location: LocationType,
+        source: SensorSource
     ) -> Double {
         let pm = correctedPM2_5(
             for: pm2_5,
             humidity: humidity,
             conversion: conversion,
-            location: location
+            location: location,
+            source: source
         )
 
         let e = 2.718281828459045
@@ -44,13 +48,15 @@ public enum AQI: Sendable {
         for pm2_5: Double,
         humidity: Int?,
         conversion: AQIConversion,
-        location: LocationType
+        location: LocationType,
+        source: SensorSource
     ) -> Double {
         let pm = correctedPM2_5(
             for: pm2_5,
             humidity: humidity,
             conversion: conversion,
-            location: location
+            location: location,
+            source: source
         )
 
         let value = pm / 10.0
@@ -61,18 +67,33 @@ public enum AQI: Sendable {
         for pm2_5: Double,
         humidity: Int?,
         conversion: AQIConversion,
-        location: LocationType
+        location: LocationType,
+        source: SensorSource
     ) -> Double {
         switch conversion {
         case .none:
             return pm2_5
         case .EPA:
-            if location == .indoors {
-                return epaCF_PM2_5(pm2_5: pm2_5, humidity: humidity)
-            } else {
-                return epaATM_PM2_5(pm2_5: pm2_5, humidity: humidity)
+            switch source {
+            case .purpleAir:
+                if location == .indoors {
+                    return epaCF_PM2_5(pm2_5: pm2_5, humidity: humidity)
+                } else {
+                    return epaATM_PM2_5(pm2_5: pm2_5, humidity: humidity)
+                }
+            case .airGradient:
+                return airGradientEPA_PM2_5(pm2_5: pm2_5, humidity: humidity)
             }
         }
+    }
+
+    /// Matches AirGradient's firmware, which uses one equation for indoor and
+    /// outdoor monitors and keeps a raw 0 at 0 instead of applying the
+    /// equation's intercept.
+    /// https://github.com/airgradienthq/arduino/blob/master/src/PMS/PMS.cpp
+    private static func airGradientEPA_PM2_5(pm2_5: Double, humidity: Int?) -> Double {
+        guard pm2_5 > 0 else { return 0 }
+        return max(epaATM_PM2_5(pm2_5: pm2_5, humidity: humidity), 0)
     }
 
     private static func epaCF_PM2_5(pm2_5: Double, humidity: Int?) -> Double {

@@ -78,7 +78,7 @@ struct SensorResponseTests {
 
     @Test("Every field survives a Codable round trip")
     func roundTripsThroughCodable() throws {
-        let sensor = SensorResponse.stub(channelFlags: .bothDowngraded)
+        let sensor = SensorResponse.stub(humidity: 73, rawHumidity: 52, channelFlags: .bothDowngraded)
         let data = try JSONEncoder().encode(sensor)
         let decoded = try JSONDecoder().decode(SensorResponse.self, from: data)
 
@@ -88,6 +88,8 @@ struct SensorResponseTests {
         #expect(decoded.longitude == sensor.longitude)
         #expect(decoded.locationType == sensor.locationType)
         #expect(decoded.lastSeen == sensor.lastSeen)
+        #expect(decoded.humidity == 73)
+        #expect(decoded.rawHumidity == 52)
         #expect(decoded.pm2_5 == sensor.pm2_5)
         #expect(decoded.pm2_5_cf_1 == sensor.pm2_5_cf_1)
         #expect(decoded.pm2_5_60minute == nil)

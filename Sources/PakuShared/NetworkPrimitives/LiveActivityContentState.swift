@@ -78,9 +78,10 @@ extension LiveActivityContentState {
 
             return AQI.value(
                 for: pm2_5,
-                humidity: point.humidity,
+                humidity: point.epaHumidity,
                 conversion: conversion,
-                location: sensor.locationType
+                location: sensor.locationType,
+                source: sensor.source
             )
         }
 

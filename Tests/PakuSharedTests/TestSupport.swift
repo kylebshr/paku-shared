@@ -13,6 +13,8 @@ extension SensorResponse {
         longitude: Double = -122.0,
         locationType: LocationType = .outdoors,
         lastSeen: Date = Date(timeIntervalSince1970: 1_000_000),
+        humidity: Double? = nil,
+        rawHumidity: Double? = nil,
         pm2_5: Double? = 10,
         pm2_5_10minute: Double? = nil,
         pm2_5_30minute: Double? = nil,
@@ -26,6 +28,8 @@ extension SensorResponse {
             longitude: longitude,
             locationType: locationType,
             lastSeen: lastSeen,
+            humidity: humidity,
+            rawHumidity: rawHumidity,
             pm2_5: pm2_5,
             pm2_5_cf_1: pm2_5,
             pm2_5_10minute: pm2_5_10minute,
@@ -42,6 +46,9 @@ extension Sensor {
     /// the fast/slow crossover reads flat unless a test sets them apart.
     static func stub(
         id: Int = 1,
+        locationType: LocationType = .outdoors,
+        humidity: Double? = nil,
+        rawHumidity: Double? = nil,
         pm2_5: Double = 10,
         pm2_5_10minute: Double? = nil,
         pm2_5_30minute: Double? = nil,
@@ -51,7 +58,10 @@ extension Sensor {
     ) throws -> Sensor {
         try Sensor(response: .stub(
             id: id,
+            locationType: locationType,
             lastSeen: lastSeen,
+            humidity: humidity,
+            rawHumidity: rawHumidity,
             pm2_5: pm2_5,
             pm2_5_10minute: pm2_5_10minute ?? pm2_5,
             pm2_5_30minute: pm2_5_30minute ?? pm2_5,

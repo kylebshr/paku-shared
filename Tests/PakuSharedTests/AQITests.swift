@@ -29,7 +29,7 @@ struct AQITests {
     ])
     func aqhi(reading: Reading) {
         let value = AQI.aqhi(
-            for: reading.pm2_5, humidity: reading.humidity, conversion: .none, location: .outdoors
+            for: reading.pm2_5, humidity: reading.humidity, conversion: .none, location: .outdoors, source: .purpleAir
         )
         #expect(value.rounded() == reading.expected)
     }
@@ -42,7 +42,7 @@ struct AQITests {
     ])
     func aqhiPlus(reading: Reading) {
         let value = AQI.aqhiPlus(
-            for: reading.pm2_5, humidity: reading.humidity, conversion: .none, location: .outdoors
+            for: reading.pm2_5, humidity: reading.humidity, conversion: .none, location: .outdoors, source: .purpleAir
         )
         #expect(value.rounded() == reading.expected)
     }
@@ -57,7 +57,7 @@ struct AQITests {
     ], [LocationType.outdoors, .indoors])
     func unconvertedAQI(reading: Reading, location: LocationType) {
         let value = AQI.value(
-            for: reading.pm2_5, humidity: reading.humidity, conversion: .none, location: location
+            for: reading.pm2_5, humidity: reading.humidity, conversion: .none, location: location, source: .purpleAir
         )
         #expect(value.rounded() == reading.expected)
     }
@@ -70,7 +70,7 @@ struct AQITests {
     ])
     func epaAQIOutdoors(reading: Reading) {
         let value = AQI.value(
-            for: reading.pm2_5, humidity: reading.humidity, conversion: .EPA, location: .outdoors
+            for: reading.pm2_5, humidity: reading.humidity, conversion: .EPA, location: .outdoors, source: .purpleAir
         )
         #expect(value.rounded() == reading.expected)
     }
@@ -85,8 +85,21 @@ struct AQITests {
     ])
     func epaAQIIndoors(reading: Reading) {
         let value = AQI.value(
-            for: reading.pm2_5, humidity: reading.humidity, conversion: .EPA, location: .indoors
+            for: reading.pm2_5, humidity: reading.humidity, conversion: .EPA, location: .indoors, source: .purpleAir
         )
         #expect(value.rounded() == reading.expected)
+    }
+
+    @Test("EPA-converted AirGradient PM2.5, indoors and outdoors", arguments: [
+        Reading(0, humidity: 52, expected: 0),
+        Reading(1, humidity: 90, expected: 0),
+        Reading(10, humidity: 52, expected: 6.51),
+        Reading(100, humidity: 50, expected: 80.04),
+    ], [LocationType.outdoors, .indoors])
+    func epaAirGradientPM2_5(reading: Reading, location: LocationType) {
+        let value = AQI.correctedPM2_5(
+            for: reading.pm2_5, humidity: reading.humidity, conversion: .EPA, location: location, source: .airGradient
+        )
+        #expect(abs(value - reading.expected) < 0.005)
     }
 }
