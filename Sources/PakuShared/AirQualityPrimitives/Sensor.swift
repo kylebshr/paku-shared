@@ -12,8 +12,8 @@ public struct Sensor: Codable, Equatable, Identifiable, Hashable, Sendable {
     public let locationType: LocationType
     public let lastSeen: Date
     public let altitude: Double?
-    /// As served, which for AirGradient is the uncorrected reading the EPA
-    /// conversion expects. Display `ambientHumidity` instead.
+    /// The sensor's uncorrected reading, which is what the EPA conversion
+    /// is fitted to. Display `ambientHumidity` instead.
     public let humidity: Int?
     public let temperature: Int?
     public let confidence: Int?

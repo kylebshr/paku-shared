@@ -30,14 +30,20 @@ public enum SensorSource: String, Codable, Sendable, CaseIterable {
         }
     }
 
-    /// The humidity to display for a served reading. AirGradient's outdoor
-    /// units measure it inside the PM module, which reads well below
-    /// ambient; their API serves that raw value. PurpleAir's is corrected
-    /// by the server.
+    /// The humidity to display for a served reading. Both networks serve
+    /// the sensor's own reading, which runs below ambient. PurpleAir puts
+    /// the average gap at 4 points; AirGradient's outdoor units measure
+    /// inside the PM module and have a published formula:
     /// https://www.airgradient.com/documentation/calibration-algorithms/
     public func ambientHumidity(from humidity: Int, location: LocationType) -> Int {
-        guard self == .airGradient, location != .indoors else { return humidity }
-        return min(Int((Double(humidity) * 1.259 + 7.34).rounded()), 100)
+        switch self {
+        case .purpleAir:
+            return min(humidity + 4, 100)
+        case .airGradient where location == .indoors:
+            return humidity
+        case .airGradient:
+            return min(Int((Double(humidity) * 1.259 + 7.34).rounded()), 100)
+        }
     }
 }
 
