@@ -14,9 +14,14 @@ public struct SensorHistoryResponse: Codable, Sendable {
         public var pm2_5: Double?
         public var pm10_0: Double?
         public var humidity: Int?
+        public var rawHumidity: Int?
         public var temperature: Int?
         public var voc: Double?
         public var confidence: Int?
+
+        /// The humidity to give the EPA conversion. Older servers and caches
+        /// carry only `humidity`.
+        public var epaHumidity: Int? { rawHumidity ?? humidity }
 
         public init(
             timestamp: Date,
@@ -26,13 +31,15 @@ public struct SensorHistoryResponse: Codable, Sendable {
             humidity: Double?,
             temperature: Double?,
             voc: Double?,
-            confidence: Int?
+            confidence: Int?,
+            rawHumidity: Double? = nil
         ) {
             self.timestamp = timestamp
             self.pm1_0 = pm1_0
             self.pm2_5 = pm2_5
             self.pm10_0 = pm10_0
             self.humidity = humidity.map(Int.init)
+            self.rawHumidity = rawHumidity.map(Int.init)
             self.temperature = temperature.map(Int.init)
             self.voc = voc
             self.confidence = confidence

@@ -37,7 +37,12 @@ public struct SensorResponse: Codable, Sendable {
     public let locationType: LocationType
     public let lastSeen: Date
     public let altitude: Double?
+    /// Relative humidity corrected by the server, ready to display.
     public let humidity: Double?
+    /// The sensor's own humidity reading. The EPA equation is fitted to
+    /// uncorrected readings, so it must never be given `humidity`. nil from
+    /// older servers.
+    public let rawHumidity: Double?
     public let confidence: Int?
     public let temperature: Double?
     public let pm2_5: Double?
@@ -70,6 +75,7 @@ public struct SensorResponse: Codable, Sendable {
         lastSeen: Date,
         altitude: Double? = nil,
         humidity: Double? = nil,
+        rawHumidity: Double? = nil,
         confidence: Int? = nil,
         temperature: Double? = nil,
         pm2_5: Double? = nil,
@@ -92,6 +98,7 @@ public struct SensorResponse: Codable, Sendable {
         self.lastSeen = lastSeen
         self.altitude = altitude
         self.humidity = humidity
+        self.rawHumidity = rawHumidity
         self.confidence = confidence
         self.temperature = temperature
         self.pm2_5 = pm2_5
@@ -121,6 +128,7 @@ public struct SensorResponse: Codable, Sendable {
         case lastSeen
         case altitude
         case humidity
+        case rawHumidity
         case confidence
         case temperature
         case pm2_5
@@ -155,6 +163,7 @@ public struct SensorResponse: Codable, Sendable {
         try container.encode(lastSeen, forKey: .lastSeen)
         try container.encodeIfPresent(altitude, forKey: .altitude)
         try container.encodeIfPresent(humidity, forKey: .humidity)
+        try container.encodeIfPresent(rawHumidity, forKey: .rawHumidity)
         try container.encodeIfPresent(confidence, forKey: .confidence)
         try container.encodeIfPresent(temperature, forKey: .temperature)
         try container.encodeIfPresent(pm2_5, forKey: .pm2_5)

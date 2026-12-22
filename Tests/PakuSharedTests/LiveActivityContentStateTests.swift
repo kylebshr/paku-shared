@@ -327,6 +327,34 @@ struct LiveActivityContentStateTests {
             )
         }
 
+        @Test("Converts points with their raw humidity and the sensor's source")
+        func convertsPointsWithRawHumidityAndSource() throws {
+            let now = Date()
+            let sensor = try Sensor.stub(
+                id: SensorIDSpace.airGradientSensorID(locationID: 89), locationType: .indoors, pm2_5: 0, lastSeen: now
+            )
+            let history = [100.0, 0].enumerated().map { index, pm2_5 in
+                SensorHistoryResponse.DataPoint(
+                    timestamp: now.addingTimeInterval(Double(index - 2) * 1800),
+                    pm1_0: nil,
+                    pm2_5: pm2_5,
+                    pm10_0: nil,
+                    humidity: 70,
+                    temperature: nil,
+                    voc: nil,
+                    confidence: nil,
+                    rawHumidity: 50
+                )
+            }
+
+            let state = LiveActivityContentState.build(
+                sensor: sensor, conversion: .EPA, distance: nil, history: history, now: now
+            )
+
+            let expected = AQI.value(for: 80.04, humidity: nil, conversion: .none, location: .indoors, source: .airGradient)
+            #expect(state.h?.map(\.v) == [Int16(expected.rounded()), 0, 0])
+        }
+
         @Test("Skips points without readings")
         func skipsPointsWithoutReadings() throws {
             let now = Date()

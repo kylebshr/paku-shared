@@ -13,6 +13,7 @@ public struct Sensor: Codable, Equatable, Identifiable, Hashable, Sendable {
     public let lastSeen: Date
     public let altitude: Double?
     public let humidity: Int?
+    public let rawHumidity: Int?
     public let temperature: Int?
     public let confidence: Int?
     public let pm2_5: Double
@@ -45,6 +46,7 @@ public struct Sensor: Codable, Equatable, Identifiable, Hashable, Sendable {
         self.lastSeen = response.lastSeen
         self.altitude = response.altitude
         self.humidity = response.humidity.map(Int.init)
+        self.rawHumidity = response.rawHumidity.map(Int.init)
         self.confidence = response.confidence
         self.temperature = response.temperature.map(Int.init)
         self.pm2_5 = pm2_5
@@ -59,6 +61,10 @@ public struct Sensor: Codable, Equatable, Identifiable, Hashable, Sendable {
         self.isPrivateSensor = isPrivateSensor
     }
 
+    /// The humidity to give the EPA conversion. Older servers and caches
+    /// carry only `humidity`.
+    public var epaHumidity: Int? { rawHumidity ?? humidity }
+
     public func aqiValue(
         period: AverageTimePeriod,
         conversion: AQIConversion
@@ -66,9 +72,10 @@ public struct Sensor: Codable, Equatable, Identifiable, Hashable, Sendable {
         let pm2_5 = self.pm2_5(for: period)
         return AQI.value(
             for: pm2_5,
-            humidity: humidity,
+            humidity: epaHumidity,
             conversion: resolvedConversion(conversion),
-            location: locationType
+            location: locationType,
+            source: source
         )
     }
 
@@ -79,9 +86,10 @@ public struct Sensor: Codable, Equatable, Identifiable, Hashable, Sendable {
         let pm2_5 = self.pm2_5(for: period)
         return AQI.aqhi(
             for: pm2_5,
-            humidity: humidity,
+            humidity: epaHumidity,
             conversion: resolvedConversion(conversion),
-            location: locationType
+            location: locationType,
+            source: source
         )
     }
 
@@ -92,9 +100,10 @@ public struct Sensor: Codable, Equatable, Identifiable, Hashable, Sendable {
         let pm2_5 = self.pm2_5(for: period)
         return AQI.aqhiPlus(
             for: pm2_5,
-            humidity: humidity,
+            humidity: epaHumidity,
             conversion: resolvedConversion(conversion),
-            location: locationType
+            location: locationType,
+            source: source
         )
     }
 
